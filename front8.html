@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Study Planner</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f6fb;
+    color:#222;
+}
+
+.container{
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:240px;
+    background:#18243b;
+    color:white;
+    padding:25px 15px;
+    flex-shrink:0;
+}
+
+.logo{
+    font-size:25px;
+    font-weight:bold;
+    margin-bottom:35px;
+}
+
+.nav-btn{
+    display:block;
+    width:100%;
+    padding:14px;
+    border:0;
+    background:none;
+    color:white;
+    text-align:left;
+    margin:8px 0;
+    cursor:pointer;
+    border-radius:8px;
+    font-size:15px;
+}
+
+.nav-btn:hover,
+.nav-btn.active{
+    background:#354d78;
+}
+
+/* MAIN */
+
+.main{
+    flex:1;
+    padding:25px;
+    min-width:0;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+.header p{
+    color:#777;
+    margin-top:7px;
+}
+
+.deadline-box{
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+input,select,textarea{
+    padding:11px;
+    border:1px solid #ddd;
+    border-radius:7px;
+    font-size:14px;
+    max-width:100%;
+}
+
+button{
+    cursor:pointer;
+}
+
+.btn{
+    padding:12px 18px;
+    border:0;
+    background:#526de5;
+    color:white;
+    border-radius:7px;
+    margin-top:12px;
+}
+
+.btn:hover{
+    background:#354fc7;
+}
+
+.small-btn{
+    padding:8px 12px;
+    border:0;
+    border-radius:6px;
+    background:#e8edff;
+    color:#354fc7;
+    margin:3px;
+}
+
+.done-btn{
+    background:#e1f7e9;
+    color:green;
+}
+
+.backlog-btn{
+    background:#fff0d8;
+    color:#a15c00;
+}
+
+.backlog-tag{
+    display:inline-block;
+    margin-left:8px;
+    padding:3px 8px;
+    border-radius:5px;
+    font-size:11px;
+    font-weight:bold;
+    background:#fff0d8;
+    color:#a15c00;
+}
+
+.section{
+    display:none;
+}
+
+.section.active{
+    display:block;
+}
+
+.card{
+    background:white;
+    padding:22px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 3px 15px #00000008;
+}
+
+.card h3{
+    margin-bottom:18px;
+}
+
+/* DASHBOARD */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    margin:25px 0;
+}
+
+.stat{
+    background:white;
+    padding:22px;
+    border-radius:10px;
+}
+
+.stat p{
+    color:#777;
+    margin-bottom:12px;
+}
+
+.stat h2{
+    color:#526de5;
+    font-size:28px;
+}
+
+.progress{
+    height:13px;
+    background:#e7eaf2;
+    border-radius:20px;
+    overflow:hidden;
+    margin:15px 0;
+}
+
+.progress-fill{
+    height:100%;
+    width:0;
+    background:#526de5;
+    transition:width .3s;
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+
+.info-grid span{
+    color:#777;
+    font-size:13px;
+}
+
+.info-grid h3{
+    color:#526de5;
+    margin-top:10px;
+}
+
+/* TIMER */
+
+.timer-card{
+    border-left:5px solid #526de5;
+}
+
+.timer-display{
+    font-size:35px;
+    font-weight:bold;
+    color:#526de5;
+    margin:15px 0;
+}
+
+.timer-status{
+    color:#777;
+    font-size:14px;
+}
+
+.timer-bar{
+    height:12px;
+    background:#e7eaf2;
+    border-radius:20px;
+    overflow:hidden;
+    margin:15px 0;
+}
+
+.timer-fill{
+    height:100%;
+    width:0%;
+    background:#526de5;
+    transition:width .5s;
+}
+
+.timer-complete{
+    color:#c0392b;
+    font-weight:bold;
+}
+
+.timer-waiting{
+    color:#16834a;
+    font-weight:bold;
+}
+
+/* FORMS */
+
+label{
+    display:block;
+    font-weight:bold;
+    font-size:14px;
+    margin:14px 0 7px;
+}
+
+textarea{
+    width:100%;
+    min-height:140px;
+    resize:vertical;
+    margin:10px 0;
+}
+
+.upload-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+/* TOPICS */
+
+.topic{
+    padding:16px;
+    border:1px solid #eee;
+    border-radius:8px;
+    margin:12px 0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+}
+
+.topic p{
+    color:#777;
+    font-size:13px;
+    margin-top:7px;
+}
+
+.topic-controls{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.click-order-box{
+    min-width:54px;
+    height:42px;
+    padding:0 12px;
+    border:2px dashed #9aa9e8;
+    border-radius:8px;
+    background:#f4f6fb;
+    color:#354fc7;
+    font-size:15px;
+    font-weight:bold;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.click-order-box.picked{
+    border:2px solid #526de5;
+    background:#526de5;
+    color:white;
+}
+
+.status-badge{
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:5px;
+    font-size:11px;
+    font-weight:bold;
+    background:#eee;
+}
+
+.status-done{
+    background:#e1f7e9;
+    color:green;
+}
+
+.status-backlog{
+    background:#fff0d8;
+    color:#a15c00;
+}
+
+.status-pending{
+    background:#e8edff;
+    color:#354fc7;
+}
+
+/* CALENDAR */
+
+.calendar-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.calendar-toolbar button{
+    padding:10px 15px;
+    border:0;
+    border-radius:6px;
+}
+
+.calendar-grid{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:6px;
+}
+
+.calendar-heading{
+    text-align:center;
+    font-weight:bold;
+    padding:10px 2px;
+}
+
+.calendar-day{
+    min-height:85px;
+    padding:8px;
+    background:#f4f6fb;
+    border:1px solid transparent;
+    border-radius:7px;
+    cursor:pointer;
+    overflow-wrap:anywhere;
+}
+
+.calendar-day:hover,
+.calendar-day.selected{
+    border:2px solid #526de5;
+}
+
+.calendar-day.today{
+    background:#e8edff;
+}
+
+.calendar-day.decline{
+    background:#ffe5e5;
+}
+
+.calendar-day.backlog{
+    background:#fff0d8;
+}
+
+.calendar-day.partial{
+    background:#e5f5ff;
+}
+
+.calendar-day small{
+    display:block;
+    font-size:10px;
+    margin-top:7px;
+}
+
+.day-topic{
+    padding:13px;
+    border-bottom:1px solid #eee;
+}
+
+.day-topic span{
+    color:#777;
+    font-size:13px;
+}
+
+.toolbar{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+.toolbar .btn{
+    margin-top:0;
+}
+
+.reextract-notice{
+    display:none;
+    margin-top:10px;
+    font-size:13px;
+    color:#9a5b00;
+    background:#fff6e5;
+    border:1px solid #ffe0a3;
+    padding:9px 12px;
+    border-radius:7px;
+}
+
+.empty-message{
+    color:#888;
+    padding:15px 0;
+}
+
+@media(max-width:900px){
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px){
+
+    .container{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+        padding:12px;
+    }
+
+    .logo{
+        margin-bottom:12px;
+    }
+
+    .sidebar nav{
+        display:flex;
+        overflow-x:auto;
+    }
+
+    .nav-btn{
+        white-space:nowrap;
+        width:auto;
+        font-size:12px;
+        padding:10px;
+    }
+
+    .main{
+        padding:13px;
+    }
+
+    .upload-grid,
+    .info-grid{
+        grid-template-columns:1fr;
+    }
+
+    .calendar-grid{
+        gap:3px;
+    }
+
+    .calendar-day{
+        min-height:62px;
+        padding:4px;
+        font-size:11px;
+    }
+
+    .calendar-day small{
+        font-size:8px;
+    }
+
+    .calendar-heading{
+        font-size:10px;
+    }
+
+    .timer-display{
+        font-size:28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+<div class="logo">📚 StudyAI</div>
+
+<nav>
+
+<button class="nav-btn active"
+onclick="showSection('dashboard',this)">
+🏠 Dashboard
+</button>
+
+<button class="nav-btn"
+onclick="showSection('extraction',this)">
+📄 Extract Syllabus
+</button>
+
+<button class="nav-btn"
+onclick="showSection('topics',this)">
+📖 Topics
+</button>
+
+<button class="nav-btn"
+onclick="showSection('calendar',this)">
+📅 Calendar
+</button>
+
+<button class="nav-btn"
+onclick="showSection('backlog',this)">
+⚠️ Backlog
+</button>
+
+<button class="nav-btn"
+onclick="showSection('progress',this)">
+📊 Progress
+</button>
+
+</nav>
+</aside>
+
+
+<!-- MAIN -->
+
+<main class="main">
+
+<header class="header">
+
+<div>
+<h2 id="pageTitle">Dashboard</h2>
+<p>AI Powered Study Planner</p>
+</div>
+
+<div class="deadline-box">
+
+<input type="date" id="deadline">
+
+<button class="btn" onclick="saveDeadline()">
+Save Deadline
+</button>
+
+</div>
+
+</header>
+
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="section active">
+
+<h2>Welcome to your Study Planner 👋</h2>
+
+<div class="stats">
+
+<div class="stat">
+<p>Total Topics</p>
+<h2 id="totalTopics">0</h2>
+</div>
+
+<div class="stat">
+<p>Completed</p>
+<h2 id="doneTopics">0</h2>
+</div>
+
+<div class="stat">
+<p>Pending</p>
+<h2 id="pendingTopics">0</h2>
+</div>
+
+<div class="stat">
+<p>Backlog</p>
+<h2 id="backlogTopics">0</h2>
+</div>
+
+</div>
+
+
+<!-- AUTOMATIC TIMER -->
+
+<div class="card timer-card">
+
+<h3>⏱️ Automatic Backlog Timer</h3>
+
+<div class="timer-display" id="timerDisplay">
+03:00
+</div>
+
+<div class="timer-bar">
+<div class="timer-fill" id="timerFill"></div>
+</div>
+
+<p class="timer-status" id="timerStatus">
+Waiting for study plan activation...
+</p>
+
+<p style="margin-top:10px;font-size:13px;color:#888;">
+Timer duration is controlled from the backend.
+</p>
+
+</div>
+
+
+<div class="card">
+
+<h3>Overall Progress</h3>
+
+<div class="progress">
+<div class="progress-fill" id="mainProgress"></div>
+</div>
+
+<b id="progressPercent">0%</b>
+
+<p id="progressText">
+Start by extracting your syllabus.
+</p>
+
+</div>
+
+
+<div class="card">
+
+<h3>Study Information</h3>
+
+<div class="info-grid">
+
+<div>
+<span>Total Hours</span>
+<h3 id="totalHours">0</h3>
+</div>
+
+<div>
+<span>Completed Hours</span>
+<h3 id="completedHours">0</h3>
+</div>
+
+<div>
+<span>Remaining Hours</span>
+<h3 id="remainingHours">0</h3>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Deadline Warning</h3>
+<p id="warningText">No warnings.</p>
+
+</div>
+
+</section>
+
+
+<!-- EXTRACTION -->
+
+<section id="extraction" class="section">
+
+<h2>Syllabus Extraction</h2>
+
+<div class="card">
+
+<label>Paste Syllabus Text</label>
+
+<textarea id="syllabusText"
+placeholder="Paste your syllabus here..."></textarea>
+
+<div class="upload-grid">
+
+<div>
+<label>Upload PDF</label>
+<input type="file" id="pdfFile" accept=".pdf">
+</div>
+
+<div>
+<label>Upload Image</label>
+<input type="file" id="imageFile" accept="image/*">
+</div>
+
+</div>
+
+<button class="btn" onclick="extractSyllabus()">
+Extract with Gemini AI
+</button>
+
+<p id="reextractNotice" class="reextract-notice">
+Re-extracting syllabus will reset the existing plan.
+</p>
+
+<p id="extractMessage"></p>
+
+</div>
+
+
+<div class="card" id="extractedTopicsCard">
+
+<h3>Extracted Topics</h3>
+<div id="extractedTopics">
+No topics available.
+</div>
+
+</div>
+
+</section>
+
+
+<!-- TOPICS -->
+
+<section id="topics" class="section">
+
+<h2>Manage Topics</h2>
+
+<div class="card">
+
+<div class="toolbar">
+
+<select id="priorityMode"
+onchange="handlePriorityModeChange()">
+
+<option value="AUTO_AI">AI Priority</option>
+<option value="MANUAL">Manual Priority</option>
+
+</select>
+
+<button class="btn" onclick="arrangeTopics()">
+Arrange Topics
+</button>
+
+<button type="button"
+id="resetOrderBtn"
+class="small-btn"
+style="display:none"
+onclick="clearManualSelections()">
+
+Clear Order
+
+</button>
+
+</div>
+
+<p id="arrangeMessage"
+style="margin-top:8px;color:#555;">
+</p>
+
+<div id="topicList">
+No topics available.
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Generate Schedule</h3>
+
+<label>Start Date</label>
+<input type="date" id="startDate">
+
+<label>Start Time (24-hr HH:MM)</label>
+<input type="time" id="startTime" step="60" min="00:00" max="23:59" value="09:00">
+
+<label>Daily Available Hours</label>
+
+<input type="number"
+id="dailyHours"
+value="2"
+min="0"
+step="0.5">
+
+<button class="btn" onclick="generateSchedule()">
+Generate Schedule
+</button>
+
+<p id="scheduleMessage"></p>
+
+</div>
+
+</section>
+
+
+<!-- CALENDAR -->
+
+<section id="calendar" class="section">
+
+<h2>Study Calendar</h2>
+
+<div class="card">
+
+<div class="calendar-toolbar">
+
+<button onclick="changeMonth(-1)">❮</button>
+
+<h3 id="monthTitle"></h3>
+
+<button onclick="changeMonth(1)">❯</button>
+
+</div>
+
+<div class="calendar-grid" id="calendarGrid"></div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Selected Day Details</h3>
+
+<div id="selectedDay">
+Select a date.
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Change Daily Schedule</h3>
+
+<label>Date</label>
+<input type="date" id="changeDate">
+
+<label>Start Time (24-hr HH:MM)</label>
+<input type="time" id="changeStartTime" step="60" min="00:00" max="23:59" value="09:00">
+
+<label>Available Hours</label>
+
+<input type="number"
+id="changeHours"
+value="2"
+min="0"
+step="0.5">
+
+<label>Study Window</label>
+
+<select id="changeWindow">
+
+<option value="morning">Morning</option>
+<option value="afternoon">Afternoon</option>
+<option value="evening">Evening</option>
+<option value="night">Night</option>
+
+</select>
+
+<label>Day Type</label>
+
+<select id="changeState">
+
+<option value="PLAN_DAY">Plan Day</option>
+<option value="PARTIAL_DAY">Partial Day</option>
+<option value="BACKLOG_DAY">Backlog Day</option>
+<option value="DECLINE_DAY">Decline Day</option>
+
+</select>
+
+<button class="btn" onclick="changeDay()">
+Update Day
+</button>
+
+<p id="changeMessage"></p>
+
+</div>
+
+</section>
+
+
+<!-- BACKLOG -->
+
+<section id="backlog" class="section">
+
+<h2>⚠️ Backlog Management</h2>
+
+<div class="stats">
+
+<div class="stat">
+<p>Total Backlog Topics</p>
+<h2 id="backlogPageCount">0</h2>
+</div>
+
+<div class="stat">
+<p>Today's Date</p>
+<h2 id="backlogToday"
+style="font-size:18px;">--</h2>
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Automatic Backlog Status</h3>
+
+<p id="backlogTimerInfo">
+Loading timer...
+</p>
+
+</div>
+
+
+<div class="card">
+
+<h3>Backlog Topics</h3>
+
+<p style="color:#777;margin-bottom:15px;">
+Topics automatically moved from today's schedule
+will appear here.
+</p>
+
+<div id="backlogList">
+No backlog topics.
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Weekend & Next-Day Backlog Scheduling</h3>
+
+<p>
+If a backlog item cannot be completed before the deadline or is held back by backlog,
+it automatically moves to Saturday/Sunday slots before the deadline with topic-based timing.
+</p>
+
+<p style="margin-top:10px;color:#777;">
+Check the Calendar section to see their updated schedule.
+</p>
+
+<button class="btn" onclick="refreshAll()">
+Refresh Backlog & Calendar
+</button>
+
+</div>
+
+</section>
+
+
+<!-- PROGRESS -->
+
+<section id="progress" class="section">
+
+<h2>Progress Tracking</h2>
+
+<div class="card">
+
+<h3>Progress Details</h3>
+
+<div id="progressDetails"></div>
+
+</div>
+
+</section>
+
+</main>
+</div>
+
+
+<script>
+
+// ======================================
+// CONFIGURATION
+// ======================================
+
+const API = "http://127.0.0.1:8000";
+
+let topics = [];
+let calendarData = [];
+
+let backlogData = [];
+
+let planCreated = false;
+
+let currentMonth = new Date();
+
+let selectedDate = null;
+
+let currentStartDate = getToday();
+
+let currentStartTime = "09:00";
+
+let timerData = null;
+
+let busy = false;
+
+let timerPolling = null;
+
+
+// ======================================
+// HELPERS
+// ======================================
+
+function getToday(){
+    return formatDate(new Date());
+}
+
+function formatDate(d){
+
+    const y=d.getFullYear();
+
+    const m=String(d.getMonth()+1).padStart(2,"0");
+
+    const day=String(d.getDate()).padStart(2,"0");
+
+    return `${y}-${m}-${day}`;
+}
+
+function normalizeTime(val, fallback="09:00"){
+    if(!val)return fallback;
+    const parts=String(val).trim().split(":");
+    if(parts.length>=2){
+        const hh=Number(parts[0]);
+        const mm=Number(parts[1].slice(0,2));
+        if(Number.isInteger(hh)&&Number.isInteger(mm)&&hh>=0&&hh<=23&&mm>=0&&mm<=59){
+            return `${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+        }
+    }
+    return fallback;
+}
+
+async function apiFetch(url,options={}){
+
+    const response=await fetch(API+url,options);
+
+    if(!response.ok){
+
+        const error=await response.json().catch(
+            ()=>({detail:"Request failed"})
+        );
+
+        throw new Error(error.detail||"API error");
+    }
+
+    return response.json();
+}
+
+function message(id,text){
+
+    document.getElementById(id).textContent=text;
+}
+
+function updateReextractNotice(){
+
+    const notice=document.getElementById("reextractNotice");
+
+    const hasExistingPlanOrTopics=(
+        planCreated ||
+        topics.length>0 ||
+        calendarData.some(d=>d.blocks&&d.blocks.length>0)
+    );
+
+    notice.style.display=
+        hasExistingPlanOrTopics?"block":"none";
+}
+
+
+// ======================================
+// NAVIGATION
+// ======================================
+
+function showSection(id,button){
+
+    document.querySelectorAll(".section").forEach(
+        s=>s.classList.remove("active")
+    );
+
+    document.getElementById(id).classList.add("active");
+
+    document.querySelectorAll(".nav-btn").forEach(
+        b=>b.classList.remove("active")
+    );
+
+    if(button){
+        button.classList.add("active");
+    }
+
+    const titles={
+
+        dashboard:"Dashboard",
+
+        extraction:"Syllabus Extraction",
+
+        topics:"Manage Topics",
+
+        calendar:"Study Calendar",
+
+        backlog:"Backlog Management",
+
+        progress:"Progress Tracking"
+    };
+
+    document.getElementById("pageTitle").textContent=titles[id];
+
+    if(id==="dashboard"||id==="progress"){
+        loadProgress();
+    }
+
+    if(id==="calendar"){
+        loadCalendar();
+    }
+
+    if(id==="topics"){
+        displayTopics();
+    }
+
+    if(id==="backlog"){
+        loadBacklog();
+        loadBacklogTimer();
+    }
+
+    if(id==="extraction"){
+        displayExtractedTopics();
+        updateReextractNotice();
+    }
+}
+
+
+// ======================================
+// PRIORITY MODE
+// ======================================
+
+function handlePriorityModeChange(){
+
+    const mode=document.getElementById("priorityMode").value;
+
+    const resetBtn=document.getElementById("resetOrderBtn");
+
+    resetBtn.style.display=
+        mode==="MANUAL"?"inline-block":"none";
+
+    if(mode==="MANUAL"){
+
+        topics.forEach(t=>{
+            t.manual_priority=null;
+        });
+    }
+
+    displayTopics();
+}
+
+function clearManualSelections(){
+
+    topics.forEach(t=>{
+        t.manual_priority=null;
+    });
+
+    displayTopics();
+}
+
+
+// ======================================
+// EXTRACTION
+// ======================================
+
+async function extractSyllabus(){
+
+    if(busy)return;
+
+    if(planCreated){
+
+        if(!confirm(
+            "Existing study plan reset ho jayega. Continue?"
+        )){
+            return;
+        }
+    }
+
+    const text=document.getElementById("syllabusText").value;
+
+    const pdf=document.getElementById("pdfFile").files[0];
+
+    const image=document.getElementById("imageFile").files[0];
+
+    if(!text.trim()&&!pdf&&!image){
+
+        message("extractMessage","Enter text or upload a file.");
+
+        return;
+    }
+
+    const fd=new FormData();
+
+    if(text.trim())fd.append("raw_text",text);
+
+    if(pdf)fd.append("pdf_file",pdf);
+
+    if(image)fd.append("image_file",image);
+
+    busy=true;
+
+    message("extractMessage","Extracting topics with Gemini...");
+
+    try{
+
+        const result=await apiFetch("/topics/extract",{
+            method:"POST",
+            body:fd
+        });
+
+        const extractedList=Array.isArray(result)
+            ?result
+            :(Array.isArray(result?.topics)?result.topics:[]);
+
+        topics=extractedList.map((t,i)=>({
+            ...t,
+            id:t.id||`topic_${i+1}`,
+            subject:t.subject||"General",
+            title:t.title||`Topic ${i+1}`,
+            estimated_hours:t.estimated_hours??1.5,
+            difficulty:t.difficulty||"medium",
+            status:t.status||"PENDING",
+            manual_priority:null
+        }));
+
+        planCreated=false;
+
+        calendarData=[];
+
+        backlogData=[];
+
+        selectedDate=null;
+
+        displayExtractedTopics();
+
+        displayTopics();
+
+        updateReextractNotice();
+
+        message(
+            "extractMessage",
+            topics.length+" topics extracted successfully."
+        );
+
+        document.getElementById("extractedTopicsCard")
+            .scrollIntoView({behavior:"smooth",block:"nearest"});
+
+    }
+    catch(e){
+
+        message("extractMessage",e.message);
+    }
+    finally{
+
+        busy=false;
+    }
+}
+
+
+// ======================================
+// DISPLAY EXTRACTED TOPICS
+// ======================================
+
+function displayExtractedTopics(){
+
+    const box=document.getElementById("extractedTopics");
+
+    box.innerHTML="";
+
+    if(!topics.length){
+
+        box.textContent="No topics extracted.";
+
+        return;
+    }
+
+    topics.forEach(t=>{
+
+        const div=document.createElement("div");
+
+        div.className="topic";
+
+        const info=document.createElement("div");
+
+        const title=document.createElement("h4");
+
+        title.textContent=t.title;
+
+        const details=document.createElement("p");
+
+        details.textContent=
+            `${t.subject} | ${t.estimated_hours} hours | ${t.difficulty}`;
+
+        info.append(title,details);
+
+        div.append(info);
+
+        box.append(div);
+    });
+
+    updateReextractNotice();
+}
+
+// ======================================
+// MANUAL TOPIC ORDER
+// ======================================
+
+function recompactManualOrders(){
+
+    const picked=topics
+        .filter(t=>typeof t.manual_priority==="number")
+        .sort((a,b)=>a.manual_priority-b.manual_priority);
+
+    picked.forEach((t,i)=>{
+        t.manual_priority=i+1;
+    });
+}
+
+function toggleClickPriority(topicId){
+
+    const target=topics.find(t=>t.id===topicId);
+
+    if(!target)return;
+
+    if(typeof target.manual_priority==="number"){
+
+        target.manual_priority=null;
+
+        recompactManualOrders();
+
+    }else{
+
+        const count=topics.filter(
+            t=>typeof t.manual_priority==="number"
+        ).length;
+
+        target.manual_priority=count+1;
+    }
+
+    displayTopics();
+}
+
+
+// ======================================
+// ARRANGE TOPICS
+// ======================================
+
+async function arrangeTopics(){
+
+    const mode=document.getElementById("priorityMode").value;
+
+    let payloadTopics=topics;
+
+    if(mode==="MANUAL"){
+
+        const picked=topics
+            .filter(t=>typeof t.manual_priority==="number")
+            .sort((a,b)=>a.manual_priority-b.manual_priority);
+
+        const unpicked=topics.filter(
+            t=>typeof t.manual_priority!=="number"
+        );
+
+        const combined=[...picked,...unpicked];
+
+        combined.forEach((t,idx)=>{
+            t.manual_priority=idx+1;
+        });
+
+        payloadTopics=combined;
+    }
+
+    const bodyPayload={
+
+        mode:mode,
+
+        updated_topics:payloadTopics,
+
+        topic_priorities:payloadTopics.map((t,idx)=>({
+
+            id:t.id,
+
+            manual_priority:t.manual_priority??(idx+1)
+        }))
+    };
+
+    try{
+
+        message("arrangeMessage","Arranging topics...");
+
+        const data=await apiFetch("/topics/arrange",{
+
+            method:"POST",
+
+            headers:{"Content-Type":"application/json"},
+
+            body:JSON.stringify(bodyPayload)
+        });
+
+        topics=data.topics||[];
+
+        displayTopics();
+
+        displayExtractedTopics();
+
+        await refreshAll();
+
+        message(
+            "arrangeMessage",
+            "Topics arranged successfully."
+        );
+
+    }
+    catch(e){
+
+        message("arrangeMessage",e.message);
+
+        alert(e.message);
+    }
+}
+
+
+// ======================================
+// DISPLAY TOPICS
+// ======================================
+
+function displayTopics(){
+
+    const box=document.getElementById("topicList");
+
+    const mode=document.getElementById("priorityMode").value;
+
+    const resetBtn=document.getElementById("resetOrderBtn");
+
+    resetBtn.style.display=
+        mode==="MANUAL"?"inline-block":"none";
+
+    box.innerHTML="";
+
+    if(!topics.length){
+
+        box.textContent="No topics available.";
+
+        return;
+    }
+
+    topics.forEach(t=>{
+
+        const div=document.createElement("div");
+
+        div.className="topic";
+
+        const info=document.createElement("div");
+
+        const title=document.createElement("h4");
+
+        title.textContent=t.title;
+
+        if(t.status==="BACKLOG"){
+
+            const bTag=document.createElement("span");
+
+            bTag.className="backlog-tag";
+
+            bTag.textContent="BACKLOG";
+
+            title.append(bTag);
+        }
+
+        const detail=document.createElement("p");
+
+        detail.textContent=
+            `${t.subject} | ${t.estimated_hours} hrs | ${t.difficulty}`;
+
+        const badge=document.createElement("span");
+
+        badge.className="status-badge";
+
+        badge.textContent=t.status;
+
+        if(t.status==="DONE"){
+            badge.classList.add("status-done");
+        }
+
+        if(t.status==="BACKLOG"){
+            badge.classList.add("status-backlog");
+        }
+
+        if(t.status==="PENDING"){
+            badge.classList.add("status-pending");
+        }
+
+        const prioText=
+            typeof t.manual_priority==="number"
+            ?` | Order #${t.manual_priority}`:"";
+
+        detail.textContent+=prioText;
+
+        info.append(title,detail,badge);
+
+        const controls=document.createElement("div");
+
+        controls.className="topic-controls";
+
+        if(mode==="MANUAL"){
+
+            const boxBtn=document.createElement("button");
+
+            const hasNum=typeof t.manual_priority==="number";
+
+            boxBtn.className=
+                "click-order-box"+(hasNum?" picked":"");
+
+            boxBtn.textContent=
+                hasNum?String(t.manual_priority):"+";
+
+            boxBtn.onclick=()=>toggleClickPriority(t.id);
+
+            controls.append(boxBtn);
+        }
+
+        const actions=document.createElement("div");
+
+        if(t.status!=="DONE"){
+
+            const done=document.createElement("button");
+
+            done.className="small-btn done-btn";
+
+            done.textContent="Mark Done";
+
+            done.onclick=()=>updateStatus(t.id,"DONE");
+
+            actions.append(done);
+        }
+
+        if(t.status!=="PENDING"){
+
+            const pending=document.createElement("button");
+
+            pending.className="small-btn";
+
+            pending.textContent="Pending";
+
+            pending.onclick=()=>updateStatus(t.id,"PENDING");
+
+            actions.append(pending);
+        }
+
+        controls.append(actions);
+
+        div.append(info,controls);
+
+        box.append(div);
+    });
+
+    updateReextractNotice();
+}
+
+
+// ======================================
+// UPDATE TOPIC STATUS (NO RESCHEDULE ON MARK DONE)
+// ======================================
+
+async function updateStatus(id,status){
+
+    try{
+
+        const result=await apiFetch(
+            `/topics/${encodeURIComponent(id)}/status?status=${status}`,
+            {method:"POST"}
+        );
+
+        const index=topics.findIndex(t=>t.id===id);
+
+        if(index!==-1){
+            topics[index]=result;
+        }
+
+        displayTopics();
+
+        displayExtractedTopics();
+
+        await Promise.all([
+            loadProgress(),
+            loadBacklog(),
+            loadBacklogTimer()
+        ]);
+
+    }
+    catch(e){
+
+        alert(e.message);
+    }
+}
+
+
+// ======================================
+// DEADLINE
+// ======================================
+
+async function saveDeadline(){
+
+    const deadline=document.getElementById("deadline").value;
+
+    if(!deadline){
+
+        alert("Select deadline.");
+
+        return;
+    }
+
+    await generateSchedule();
+}
+
+
+// ======================================
+// GENERATE SCHEDULE
+// ======================================
+
+async function generateSchedule(){
+
+    const start=
+        document.getElementById("startDate").value||getToday();
+
+    const startTime=
+        normalizeTime(document.getElementById("startTime").value, "09:00");
+
+    const hours=
+        Number(document.getElementById("dailyHours").value);
+
+    const deadline=
+        document.getElementById("deadline").value||"2026-12-15";
+
+    if(hours<0){
+
+        alert("Hours cannot be negative.");
+
+        return;
+    }
+
+    if(!topics.length){
+
+        alert("Please extract syllabus first.");
+
+        return;
+    }
+
+    const config={
+
+        goal_title:"AI & ML Prep",
+
+        deadline:deadline,
+
+        default_start_time:startTime,
+
+        priority_mode:
+            document.getElementById("priorityMode").value,
+
+        backlog_on_weekend_or_end:true,
+
+        performance_score:100,
+
+        daily_available_hours:Math.max(0.5, hours)
+    };
+
+    try{
+
+        message("scheduleMessage","Generating schedule...");
+
+        const result=await apiFetch(
+            `/schedule/generate?start_date=${start}`,
+            {
+                method:"POST",
+
+                headers:{"Content-Type":"application/json"},
+
+                body:JSON.stringify(config)
+            }
+        );
+
+        planCreated=true;
+
+        currentStartDate=start;
+
+        currentStartTime=startTime;
+
+        document.getElementById("startTime").value=startTime;
+
+        document.getElementById("changeStartTime").value=startTime;
+
+        document.getElementById("deadline").value=deadline;
+
+        const first=new Date(start+"T00:00:00");
+
+        currentMonth=new Date(
+            first.getFullYear(),
+            first.getMonth(),
+            1
+        );
+
+        message(
+            "scheduleMessage",
+            `${result.blocks.length} study blocks generated starting at ${startTime}.`
+        );
+
+        showWarning(result.target_warning);
+
+        await refreshAll();
+
+        showSection(
+            "calendar",
+            document.querySelectorAll(".nav-btn")[3]
+        );
+
+    }
+    catch(e){
+
+        message("scheduleMessage",e.message);
+    }
+}
+
+
+// ======================================
+// AUTOMATIC BACKLOG TIMER
+// ======================================
+
+async function loadBacklogTimer(){
+
+    try{
+
+        timerData=await apiFetch("/backlog/timer");
+
+        renderBacklogTimer();
+
+    }
+    catch(e){
+
+        console.error("Timer error:",e);
+    }
+}
+
+
+function renderBacklogTimer(){
+
+    const display=document.getElementById("timerDisplay");
+
+    const status=document.getElementById("timerStatus");
+
+    const fill=document.getElementById("timerFill");
+
+    const info=document.getElementById("backlogTimerInfo");
+
+    if(!timerData)return;
+
+    const configured=timerData.configured_minutes||3;
+
+    const totalSeconds=configured*60;
+
+    const remaining=Math.max(
+        0,
+        timerData.remaining_seconds||0
+    );
+
+    const elapsed=timerData.elapsed_seconds||0;
+
+    const minutes=Math.floor(remaining/60);
+
+    const seconds=Math.floor(remaining%60);
+
+    display.textContent=
+        String(minutes).padStart(2,"0")+":"+
+        String(seconds).padStart(2,"0");
+
+    const percentage=Math.min(
+        100,
+        (elapsed/totalSeconds)*100
+    );
+
+    fill.style.width=percentage+"%";
+
+    if(!timerData.timer_active){
+
+        status.textContent="Waiting for today's plan activation.";
+
+        status.className="timer-status";
+
+    }else if(timerData.processed){
+
+        display.textContent="00:00";
+
+        status.textContent=
+            "Day timer finished. Remaining pending topics moved to backlog for weekend/next date.";
+
+        status.className="timer-status timer-complete";
+
+    }else{
+
+        status.textContent=
+            "Simulating today's schedule until timer finishes...";
+
+        status.className="timer-status timer-waiting";
+    }
+
+    if(info){
+
+        info.textContent=
+            `Configured: ${configured} minutes | `+
+            `Elapsed: ${Math.floor(elapsed)} seconds | `+
+            `Remaining: ${Math.ceil(remaining)} seconds`;
+    }
+}
+
+
+// ======================================
+// TIMER AUTO REFRESH
+// ======================================
+
+function startTimerPolling(){
+
+    if(timerPolling){
+        clearInterval(timerPolling);
+    }
+
+    timerPolling=setInterval(async()=>{
+
+        const prevProcessed=timerData?Boolean(timerData.processed):false;
+
+        await loadBacklogTimer();
+
+        const nowProcessed=timerData?Boolean(timerData.processed):false;
+
+        if(planCreated){
+
+            await loadProgress();
+
+            await loadBacklog();
+
+            if(!prevProcessed && nowProcessed){
+                await loadCalendar();
+            }
+        }
+
+    },2000);
+}
+
+
+// ======================================
+// BACKLOG API
+// ======================================
+
+async function loadBacklog(){
+
+    try{
+
+        const data=await apiFetch("/backlog");
+
+        backlogData=data.topics||[];
+
+        renderBacklog();
+
+    }
+    catch(e){
+
+        console.error("Backlog error:",e);
+
+    }
+}
+
+
+// ======================================
+// BACKLOG DISPLAY
+// ======================================
+
+function renderBacklog(){
+
+    const box=document.getElementById("backlogList");
+
+    const count=document.getElementById("backlogPageCount");
+
+    const dashboardCount=document.getElementById("backlogTopics");
+
+    const today=document.getElementById("backlogToday");
+
+    box.innerHTML="";
+
+    count.textContent=backlogData.length;
+
+    dashboardCount.textContent=backlogData.length;
+
+    today.textContent=getToday();
+
+    if(!backlogData.length){
+
+        box.innerHTML=
+            '<p class="empty-message">No backlog topics currently.</p>';
+
+        return;
+    }
+
+    backlogData.forEach(t=>{
+
+        const div=document.createElement("div");
+
+        div.className="topic";
+
+        const info=document.createElement("div");
+
+        const title=document.createElement("h4");
+
+        title.textContent=t.title;
+
+        const bTag=document.createElement("span");
+
+        bTag.className="backlog-tag";
+
+        bTag.textContent="BACKLOG";
+
+        title.append(bTag);
+
+        const detail=document.createElement("p");
+
+        detail.textContent=
+            `${t.subject} | ${t.estimated_hours} hours | ${t.difficulty}`;
+
+        const badge=document.createElement("span");
+
+        badge.className="status-badge status-backlog";
+
+        badge.textContent="BACKLOG";
+
+        info.append(title,detail,badge);
+
+        const actions=document.createElement("div");
+
+        const done=document.createElement("button");
+
+        done.className="small-btn done-btn";
+
+        done.textContent="Mark Done";
+
+        done.onclick=()=>updateStatus(t.id,"DONE");
+
+        const pending=document.createElement("button");
+
+        pending.className="small-btn";
+
+        pending.textContent="Move to Pending";
+
+        pending.onclick=()=>updateStatus(t.id,"PENDING");
+
+        actions.append(done,pending);
+
+        div.append(info,actions);
+
+        box.append(div);
+    });
+}
+
+
+// ======================================
+// CALENDAR DATA
+// ======================================
+
+async function loadCalendar(){
+
+    if(!planCreated){
+
+        calendarData=[];
+
+        renderCalendar();
+
+        return;
+    }
+
+    try{
+
+        calendarData=await apiFetch(
+            "/calendar/overview?start_date="+currentStartDate
+        );
+
+        renderCalendar();
+
+        updateReextractNotice();
+
+    }
+    catch(e){
+
+        console.error(e);
+    }
+}
+
+
+// ======================================
+// CALENDAR RENDER
+// ======================================
+
+function renderCalendar(){
+
+    const grid=document.getElementById("calendarGrid");
+
+    grid.innerHTML="";
+
+    const year=currentMonth.getFullYear();
+
+    const month=currentMonth.getMonth();
+
+    document.getElementById("monthTitle").textContent=
+        currentMonth.toLocaleString("default",{
+            month:"long",
+            year:"numeric"
+        });
+
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>{
+
+        const el=document.createElement("div");
+
+        el.className="calendar-heading";
+
+        el.textContent=d;
+
+        grid.append(el);
+    });
+
+    const first=new Date(year,month,1).getDay();
+
+    const total=new Date(year,month+1,0).getDate();
+
+    for(let i=0;i<first;i++){
+
+        const empty=document.createElement("div");
+
+        empty.className="calendar-day";
+
+        grid.append(empty);
+    }
+
+    for(let day=1;day<=total;day++){
+
+        const dt=new Date(year,month,day);
+
+        const ds=formatDate(dt);
+
+        const data=calendarData.find(
+            x=>x.day_date===ds
+        );
+
+        const cell=document.createElement("div");
+
+        cell.className="calendar-day";
+
+        if(ds===getToday())cell.classList.add("today");
+
+        if(ds===selectedDate)cell.classList.add("selected");
+
+        if(data){
+
+            if(data.state==="DECLINE_DAY")
+                cell.classList.add("decline");
+
+            if(data.state==="BACKLOG_DAY")
+                cell.classList.add("backlog");
+
+            if(data.state==="PARTIAL_DAY")
+                cell.classList.add("partial");
+        }
+
+        const number=document.createElement("b");
+
+        number.textContent=day;
+
+        cell.append(number);
+
+        if(data){
+
+            const hrs=document.createElement("small");
+
+            hrs.textContent=
+                data.planned_hours+" / "+
+                data.available_hours+" hrs";
+
+            const count=document.createElement("small");
+
+            const firstTime=
+                (data.blocks && data.blocks[0] && data.blocks[0].start_time) ||
+                data.start_time ||
+                "";
+
+            count.textContent=
+                data.blocks.length+" topics"+
+                (firstTime ? ` · ${firstTime}` : "");
+
+            cell.append(hrs,count);
+
+            const backlogCount=data.blocks.filter(b=>b.is_backlog).length;
+
+            if(backlogCount>0){
+
+                const backlogLabel=document.createElement("small");
+
+                backlogLabel.textContent=`⚠️ BACKLOG (${backlogCount})`;
+
+                cell.append(backlogLabel);
+            }
+        }
+
+        cell.onclick=()=>{
+
+            selectedDate=ds;
+
+            document.getElementById("changeDate").value=ds;
+
+            if(data && data.start_time){
+                document.getElementById("changeStartTime").value=
+                    normalizeTime(data.start_time, currentStartTime);
+            }
+
+            renderCalendar();
+
+            showDayDetails(ds);
+        };
+
+        grid.append(cell);
+    }
+}
+
+
+// ======================================
+// CHANGE MONTH
+// ======================================
+
+function changeMonth(n){
+
+    const next=new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth()+n,
+        1
+    );
+
+    const start=new Date(currentStartDate+"T00:00:00");
+
+    if(next<new Date(start.getFullYear(),start.getMonth(),1)){
+        return;
+    }
+
+    const deadline=document.getElementById("deadline").value;
+
+    if(deadline){
+
+        const end=new Date(deadline+"T00:00:00");
+
+        if(next>new Date(end.getFullYear(),end.getMonth(),1)){
+            return;
+        }
+    }
+
+    currentMonth=next;
+
+    renderCalendar();
+}
+
+
+// ======================================
+// DAY DETAILS
+// ======================================
+
+function showDayDetails(date){
+
+    const box=document.getElementById("selectedDay");
+
+    const data=calendarData.find(d=>d.day_date===date);
+
+    box.innerHTML="";
+
+    if(!data){
+
+        box.textContent="No data available.";
+
+        return;
+    }
+
+    const heading=document.createElement("h4");
+
+    heading.textContent=date;
+
+    const info=document.createElement("p");
+
+    info.textContent=
+        `${data.state} | Start: ${data.start_time || currentStartTime} | Available: ${data.available_hours} hrs | Planned: ${data.planned_hours} hrs`;
+
+    box.append(heading,info);
+
+    if(!data.blocks.length){
+
+        const empty=document.createElement("p");
+
+        empty.textContent="No topics scheduled.";
+
+        box.append(empty);
+    }
+
+    data.blocks.forEach(b=>{
+
+        const div=document.createElement("div");
+
+        div.className="day-topic";
+
+        const title=document.createElement("b");
+
+        title.textContent=b.topic_title;
+
+        div.append(title);
+
+        if(b.is_backlog){
+
+            const tag=document.createElement("span");
+
+            tag.className="backlog-tag";
+
+            tag.textContent="BACKLOG";
+
+            div.append(tag);
+        }
+
+        const detail=document.createElement("span");
+
+        const timeLabel=
+            b.start_time && b.end_time
+            ? ` | ${b.start_time} - ${b.end_time}`
+            : "";
+
+        detail.textContent=
+            `${timeLabel} | ${b.hours} hrs | ${b.window||"No window"}`;
+
+        div.append(detail);
+
+        box.append(div);
+    });
+}
+
+
+// ======================================
+// MARK CALENDAR DAY
+// ======================================
+
+async function saveCalendarDay(date,hours,startTime,window,state){
+
+    return apiFetch("/calendar/mark-day",{
+
+        method:"POST",
+
+        headers:{"Content-Type":"application/json"},
+
+        body:JSON.stringify({
+
+            day_date:date,
+
+            state:state,
+
+            available_hours:hours,
+
+            start_time:startTime,
+
+            preferred_window:window
+        })
+    });
+}
+
+
+// ======================================
+// CHANGE DAY
+// ======================================
+
+async function changeDay(){
+
+    const date=document.getElementById("changeDate").value;
+
+    const startTime=normalizeTime(
+        document.getElementById("changeStartTime").value,
+        currentStartTime
+    );
+
+    const hours=Number(document.getElementById("changeHours").value);
+
+    const window=document.getElementById("changeWindow").value;
+
+    const state=document.getElementById("changeState").value;
+
+    if(!date||hours<0){
+
+        message("changeMessage","Enter valid date and hours.");
+
+        return;
+    }
+
+    try{
+
+        await saveCalendarDay(date,hours,startTime,window,state);
+
+        const response=await apiFetch("/schedule/day-change",{
+
+            method:"POST",
+
+            headers:{"Content-Type":"application/json"},
+
+            body:JSON.stringify({
+
+                target_date:date,
+
+                new_available_hours:hours,
+
+                new_start_time:startTime,
+
+                new_window:window,
+
+                completed_topic_ids:[],
+
+                apply_time_to_future_and_rearrange:null
+            })
+        });
+
+        let confirmed=false;
+
+        if(response.needs_confirmation){
+
+            confirmed=confirm(response.prompt_message);
+        }
+
+        await apiFetch("/schedule/day-change",{
+
+            method:"POST",
+
+            headers:{"Content-Type":"application/json"},
+
+            body:JSON.stringify({
+
+                target_date:date,
+
+                new_available_hours:hours,
+
+                new_start_time:startTime,
+
+                new_window:window,
+
+                completed_topic_ids:[],
+
+                apply_time_to_future_and_rearrange:confirmed
+            })
+        });
+
+        message(
+            "changeMessage",
+            "Schedule updated successfully."
+        );
+
+        await refreshAll();
+
+        showDayDetails(date);
+
+    }
+    catch(e){
+
+        message("changeMessage",e.message);
+    }
+}
+// ======================================
+// PROGRESS
+// ======================================
+
+async function loadProgress(){
+
+    try{
+
+        const data=await apiFetch(
+            "/progress/summary?start_date="+currentStartDate
+        );
+
+        document.getElementById("totalTopics").textContent=
+            data.total_topics;
+
+        document.getElementById("doneTopics").textContent=
+            data.done_topics;
+
+        document.getElementById("pendingTopics").textContent=
+            data.pending_topics;
+
+        document.getElementById("backlogTopics").textContent=
+            data.backlog_topics;
+
+        document.getElementById("totalHours").textContent=
+            data.total_estimated_hours;
+
+        document.getElementById("completedHours").textContent=
+            data.completed_hours;
+
+        document.getElementById("remainingHours").textContent=
+            data.remaining_hours;
+
+        document.getElementById("progressPercent").textContent=
+            data.completion_percentage+"%";
+
+        document.getElementById("mainProgress").style.width=
+            data.completion_percentage+"%";
+
+        document.getElementById("progressText").textContent=
+            `${data.done_topics} of ${data.total_topics} topics completed.`;
+
+        showWarning(data.target_warning);
+
+        displayProgressDetails(data);
+
+    }
+    catch(e){
+
+        console.error(e);
+    }
+}
+
+
+// ======================================
+// WARNING
+// ======================================
+
+function showWarning(warning){
+
+    document.getElementById("warningText").textContent=
+        warning||"All topics fit within the deadline.";
+}
+
+
+// ======================================
+// PROGRESS DETAILS
+// ======================================
+
+function displayProgressDetails(data){
+
+    const box=document.getElementById("progressDetails");
+
+    box.innerHTML="";
+
+    const rows=[
+
+        ["Goal",data.goal_title],
+
+        ["Deadline",data.deadline],
+
+        ["Total Topics",data.total_topics],
+
+        ["Completed",data.done_topics],
+
+        ["Pending",data.pending_topics],
+
+        ["Backlog",data.backlog_topics],
+
+        ["Completion",data.completion_percentage+"%"],
+
+        ["Hours Completion",data.hours_completion_percentage+"%"],
+
+        ["Total Hours",data.total_estimated_hours],
+
+        ["Completed Hours",data.completed_hours],
+
+        ["Remaining Hours",data.remaining_hours]
+    ];
+
+    rows.forEach(row=>{
+
+        const div=document.createElement("div");
+
+        div.className="day-topic";
+
+        const b=document.createElement("b");
+
+        b.textContent=row[0]+": ";
+
+        const span=document.createElement("span");
+
+        span.textContent=row[1];
+
+        div.append(b,span);
+
+        box.append(div);
+    });
+}
+
+
+// ======================================
+// REFRESH ALL DATA
+// ======================================
+
+async function refreshAll(){
+
+    if(!planCreated){
+
+        await loadBacklogTimer();
+
+        return;
+    }
+
+    await Promise.all([
+
+        loadCalendar(),
+
+        loadProgress(),
+
+        loadBacklog(),
+
+        loadBacklogTimer()
+    ]);
+
+    if(selectedDate){
+
+        showDayDetails(selectedDate);
+    }
+
+    displayTopics();
+
+    updateReextractNotice();
+}
+
+
+// ======================================
+// INITIALIZE
+// ======================================
+
+async function initialize(){
+
+    document.getElementById("startDate").value=getToday();
+
+    document.getElementById("startTime").value="09:00";
+
+    document.getElementById("changeDate").value=getToday();
+
+    document.getElementById("changeStartTime").value="09:00";
+
+    document.getElementById("deadline").value="2026-12-15";
+
+    document.getElementById("backlogToday").textContent=getToday();
+
+    try{
+
+        const homeData=await apiFetch("/");
+
+        planCreated=Boolean(homeData.plan_created);
+
+        const state=await apiFetch("/app/state");
+
+        if(state.deadline){
+
+            document.getElementById("deadline").value=
+                state.deadline;
+        }
+
+        if(state.default_start_time){
+
+            currentStartTime=normalizeTime(state.default_start_time, "09:00");
+
+            document.getElementById("startTime").value=currentStartTime;
+
+            document.getElementById("changeStartTime").value=currentStartTime;
+        }
+
+        if(planCreated){
+
+            topics=await apiFetch("/topics");
+
+            displayTopics();
+
+            displayExtractedTopics();
+
+        }
+
+        if(state.backlog_timer_minutes){
+
+            document.getElementById("timerDisplay").textContent=
+                String(state.backlog_timer_minutes).padStart(2,"0")+":00";
+        }
+
+        await refreshAll();
+
+        updateReextractNotice();
+
+        startTimerPolling();
+
+    }
+    catch(e){
+
+        console.error(e);
+
+        alert("Backend not connected. Start FastAPI server.");
+    }
+}
+
+document.addEventListener("DOMContentLoaded",initialize);
+
+</script>
+
+</body>
+</html>
