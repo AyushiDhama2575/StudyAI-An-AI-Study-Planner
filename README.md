@@ -17,3 +17,8 @@ https://github.com/user-attachments/assets/25fe2d66-b7a6-4f79-a35e-f4e083df7702
 ## Future Improvements
 - **More Personalization:** Add deeper, user-specific study preferences and adaptive planning.
 - **Configurable Backlog Window:** Currently the backlog timer is set to 3 minutes; plan to support setting it to 24 hours (and customizable intervals).
+
+## Contributors
+- **Ayushi** — Project Lead / Backend & AI Integration
+- **Aditi Dabral** — Frontend & UI
+- **Sanshita Rana** — Testing & Documentation
